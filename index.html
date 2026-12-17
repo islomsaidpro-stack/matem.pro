@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Периметр фигур</title>
+<meta name="claude:search" content="Учебный сайт по математике на русском языке о периметре треугольника и четырёхугольника. Здесь есть правила и формулы, разобранные примеры с решением по шагам, калькулятор с чертежом, фигуры с подвижными вершинами и тренажёр из десяти задач. Тёмно-синий и белый дизайн с анимациями. Похоже на интерактивный школьный учебник по математике.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Manrope:wght@400;500;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#050d24;--bg2:#0a1a42;--navy:#0e2557;--blue:#4d8dff;--sky:#9cc2ff;--text:#e6edfb;--muted:#9db0d8;--line:rgba(255,255,255,.14);--ok:#5fe3a1;--bad:#ff8a98;--ink:#071538;
+--display:'Unbounded','Manrope',sans-serif;--body:'Manrope',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace;color-scheme:dark}
+/* Одна длинная страница: тёмно-синие полосы чередуются с белыми, сверху липкое меню и полоса прогресса */
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px;background:var(--bg)}
+body{background:var(--bg);color:var(--text);font:400 17px/1.6 var(--body);overflow-x:hidden}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;line-height:1.18}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--sky);outline-offset:3px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+button,input,select{font-family:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<div id="spot" aria-hidden="true"></div>
+<canvas id="fx" aria-hidden="true"></canvas>
+<div class="page">
+
+<style>
+#bar{position:fixed;left:0;top:0;height:3px;width:100%;transform-origin:left;transform:scaleX(0);background:linear-gradient(90deg,var(--blue),#fff);z-index:70}
+#spot{position:fixed;left:0;top:0;width:560px;height:560px;margin:-280px 0 0 -280px;border-radius:50%;background:radial-gradient(closest-side,rgba(77,141,255,.17),transparent);pointer-events:none;z-index:1;transition:opacity .4s}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:90}
+.nav{position:sticky;top:0;z-index:60;background:rgba(5,13,36,.8);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;align-items:center;gap:20px;height:60px}
+.logo{display:flex;gap:10px;align-items:center;font:800 14px var(--display);text-decoration:none;white-space:nowrap}
+.logo b{display:grid;place-items:center;width:32px;height:32px;border-radius:9px;background:#fff;color:var(--bg);font:800 16px var(--display)}
+.links{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;margin-left:auto}
+.links a{padding:8px 12px;border-radius:99px;text-decoration:none;font-weight:700;font-size:14px;color:var(--muted);white-space:nowrap;transition:.25s}
+.links a:hover,.links a.on{color:#fff;background:rgba(255,255,255,.1)}
+@media(max-width:700px){.logo span{display:none}}
+</style>
+<header class="nav">
+  <div class="wrap">
+    <a class="logo" href="#top"><b>P</b><span>Периметр</span></a>
+    <nav class="links" aria-label="Разделы">
+      <a href="#what">Идея</a><a href="#rules">Правила</a><a href="#triangle">Треугольник</a><a href="#quad">Четырёхугольник</a><a href="#examples">Примеры</a><a href="#lab">Мастерская</a><a href="#train">Тренажёр</a>
+    </nav>
+  </div>
+</header>
+
+<style>
+[hidden]{display:none!important}
+.band{position:relative;padding:92px 0;z-index:2}
+.band.alt{background:linear-gradient(180deg,var(--bg2),var(--bg))}
+.paper{background:#fff;color:var(--ink)}
+.paper h2,.paper h3{color:var(--ink)}
+.eyebrow{font:700 12px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--sky);margin-bottom:14px}
+.paper .eyebrow{color:#2a5bd7}
+h2{font-size:clamp(24px,3.5vw,38px);font-weight:800;letter-spacing:-.015em;margin-bottom:16px;hyphens:auto}
+.intro{max-width:64ch;color:var(--muted);margin-bottom:38px}
+.paper .intro{color:#41537e}
+.btn{position:relative;display:inline-flex;align-items:center;gap:8px;overflow:hidden;padding:14px 24px;border-radius:99px;border:2px solid #fff;background:#fff;color:var(--bg);font-weight:800;font-size:15px;text-decoration:none;cursor:pointer;transition:transform .25s,box-shadow .25s,background .25s,color .25s}
+.btn::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(77,141,255,.45),transparent);transform:skewX(-20deg);transition:left .6s}
+.btn:hover{transform:translateY(-3px);box-shadow:0 12px 34px -8px rgba(77,141,255,.8)}
+.btn:hover::after{left:120%}
+.btn.ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.45)}
+.btn.ghost:hover{background:rgba(255,255,255,.1)}
+.btn.navy{background:var(--bg2);border-color:var(--bg2);color:#fff}
+.btn.navy.ghost{background:transparent;color:var(--bg2);border-color:#b9c8ec}
+.btn:disabled{opacity:.4;pointer-events:none}
+.card{position:relative;border:1px solid var(--line);background:rgba(255,255,255,.045);border-radius:24px;padding:24px;overflow:hidden}
+.card::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(280px circle at var(--mx,50%) var(--my,-30%),rgba(120,170,255,.22),transparent 62%);opacity:0;transition:opacity .3s}
+.card:hover::before{opacity:1}
+.fm{font-family:var(--mono);font-weight:700;font-variant-numeric:tabular-nums}
+.rv{transition:opacity .8s,transform .8s cubic-bezier(.2,.7,.2,1),filter .8s}
+.rv.pre{opacity:.15;transform:translateY(34px);filter:blur(5px)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button,.seg button{padding:9px 16px;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--text);font-weight:700;font-size:14px;cursor:pointer;transition:.25s}
+.chips button:hover,.seg button:hover{background:rgba(255,255,255,.14)}
+.chips button.on,.seg button.on{background:#fff;color:var(--bg);border-color:#fff}
+/* общий стиль чертежей */
+svg.fig{width:100%;height:auto;display:block;overflow:visible}
+.fig .poly{fill:rgba(77,141,255,.17);stroke:#fff;stroke-width:3;stroke-linejoin:round}
+.fig.dim .poly{stroke:rgba(255,255,255,.28)}
+.fig .lb{font:700 14px var(--mono);fill:#fff;paint-order:stroke;stroke:#0a1a42;stroke-width:5px;stroke-linejoin:round;text-anchor:middle;dominant-baseline:central;transition:fill .2s}
+.fig .lb.on{fill:#8dbaff}
+.fig .vx{font:700 12px var(--mono);fill:var(--sky);text-anchor:middle;dominant-baseline:central}
+.fig .vd{fill:#fff}
+.fig .tk{stroke:var(--sky);stroke-width:2.2;stroke-linecap:round}
+.fig .rt{fill:none;stroke:var(--sky);stroke-width:2}
+.fig .trace{fill:none;stroke:var(--blue);stroke-width:5;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 6px var(--blue))}
+.fig .dot{fill:#fff;filter:drop-shadow(0 0 9px #7fb0ff)}
+.sum{font:700 15px var(--mono);font-variant-numeric:tabular-nums;color:#fff;min-height:2.4em;display:flex;align-items:center}
+.sum b{color:var(--sky);margin-left:.4em}
+.sum.done{animation:flash .9s}
+@keyframes flash{0%{color:#fff;text-shadow:0 0 0 transparent}30%{color:#9cc2ff;text-shadow:0 0 18px #4d8dff}100%{color:#fff}}
+</style>
+
+<style>
+.hero{position:relative;overflow:hidden;padding:76px 0 64px;background:radial-gradient(900px 520px at 85% -10%,#173a85 0%,transparent 62%),linear-gradient(180deg,var(--bg2),var(--bg))}
+#bg{position:absolute;inset:0;width:100%;height:100%}
+.hero .wrap{position:relative;display:grid;grid-template-columns:1.1fr .9fr;gap:36px;align-items:center}
+.kicker{display:inline-flex;align-items:center;gap:10px;padding:7px 14px;border:1px solid var(--line);border-radius:99px;background:rgba(255,255,255,.06);font:700 12px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--sky);margin-bottom:22px}
+.kicker i{width:8px;height:8px;border-radius:50%;background:var(--blue);box-shadow:0 0 0 0 rgba(77,141,255,.7);animation:pulse 2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 10px rgba(77,141,255,0)}100%{box-shadow:0 0 0 0 rgba(77,141,255,0)}}
+h1{font-size:clamp(24px,3.9vw,44px);font-weight:800;letter-spacing:-.02em;margin-bottom:20px;hyphens:auto}
+.shine{background:linear-gradient(100deg,#9cc2ff 20%,#fff 45%,#9cc2ff 70%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 5s linear infinite}
+@keyframes shine{to{background-position:-220% 0}}
+.lead{font-size:18px;color:#c4d3f2;max-width:52ch;margin-bottom:28px}
+.btns{display:flex;gap:12px;flex-wrap:wrap}
+.hero-f{display:grid;gap:14px}
+.panel{margin:0;padding:14px 16px 10px;border:1px solid var(--line);border-radius:22px;background:rgba(10,26,66,.6);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 24px 60px -30px #000}
+@media(max-width:860px){.hero .wrap{grid-template-columns:1fr}.hero{padding-top:48px}}
+.strip{position:relative;z-index:2;overflow:hidden;border-block:1px solid var(--line);background:#071538;padding:14px 0}
+.track{display:flex;gap:44px;width:max-content;animation:run 38s linear infinite;font:700 16px var(--mono);color:var(--sky);white-space:nowrap}
+.track span::after{content:"◆";margin-left:44px;color:var(--blue);font-size:10px;vertical-align:middle}
+@keyframes run{to{transform:translateX(-50%)}}
+</style>
+<section class="hero" id="top">
+  <canvas id="bg" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <div>
+      <p class="kicker"><i></i>Урок математики</p>
+      <h1>Периметр <span class="shine">треугольника</span> и <span class="shine">четырёхугольника</span></h1>
+      <p class="lead">Периметр — это длина границы фигуры. Здесь правила, разобранные примеры, мастерская с подвижными вершинами и тренажёр на 10 задач.</p>
+      <div class="btns"><a class="btn" href="#rules">Читать правила</a><a class="btn ghost" href="#lab">Открыть мастерскую</a></div>
+    </div>
+    <div class="hero-f">
+      <figure class="panel"><svg id="htri" class="fig" viewBox="0 0 300 170" role="img" aria-label="Треугольник со сторонами 6, 8 и 10 сантиметров"></svg><figcaption class="sum" id="htriS"></figcaption></figure>
+      <figure class="panel"><svg id="hquad" class="fig" viewBox="0 0 300 170" role="img" aria-label="Трапеция со сторонами 8, 5, 5 и 4 сантиметра"></svg><figcaption class="sum" id="hquadS"></figcaption></figure>
+    </div>
+  </div>
+</section>
+<div class="strip" aria-hidden="true"><div class="track" id="track"><span>P = a + b + c</span><span>P = a + b + c + d</span><span>P = 2 · (a + b)</span><span>P = 4 · a</span><span>P = 3 · a</span><span>P = a + 2 · b</span></div></div>
+
+<style>
+.two{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
+.def{margin:22px 0;padding:18px 22px;border-left:4px solid var(--blue);background:rgba(77,141,255,.12);border-radius:0 16px 16px 0;font-size:18px}
+.def b{color:#fff}
+.list{list-style:none;padding:0;display:grid;gap:10px;color:var(--muted)}
+.list li{display:flex;gap:12px}
+.list li::before{content:"";flex:none;width:10px;height:10px;margin-top:9px;background:var(--blue);clip-path:polygon(50% 0,100% 100%,0 100%)}
+.walk .figwrap{margin:6px 0 10px;border-radius:18px;background:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:24px 24px;background-color:#071538;padding:8px}
+.walk .row{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:12px}
+@media(max-width:860px){.two{grid-template-columns:1fr}}
+</style>
+<section class="band" id="what">
+  <div class="wrap two">
+    <div class="rv">
+      <p class="eyebrow">01 · Идея</p>
+      <h2>Что такое периметр</h2>
+      <p>Представь, что ты идёшь вдоль забора вокруг огорода и считаешь метры. Сколько всего ты прошёл по границе, пока не вернулся к началу, — это и есть периметр.</p>
+      <div class="def"><b>Периметр</b> — это сумма длин всех сторон фигуры. Его обозначают буквой <b class="fm">P</b>.</div>
+      <ul class="list">
+        <li>У треугольника три стороны, значит, в сумме три слагаемых.</li>
+        <li>У четырёхугольника четыре стороны, и слагаемых тоже четыре.</li>
+        <li>Периметр измеряют в единицах длины: мм, см, дм, м, км.</li>
+      </ul>
+    </div>
+    <div class="card walk rv">
+      <div class="chips" id="walkchips" role="group" aria-label="Выбери фигуру"></div>
+      <div class="figwrap"><svg id="walksvg" class="fig" viewBox="0 0 360 230" role="img" aria-label="Фигура, по контуру которой движется точка"></svg></div>
+      <div class="row"><div class="sum" id="walksum" aria-live="polite"></div><button class="btn" id="walkbtn" type="button">▶ Пройти ещё раз</button></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.rules{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:56px}
+.rule{display:flex;flex-direction:column;gap:10px;transition:transform .2s ease-out,border-color .3s;will-change:transform}
+.rule:hover{border-color:rgba(156,194,255,.6)}
+.rule .num{font:800 46px var(--display);line-height:1;color:transparent;-webkit-text-stroke:1.5px var(--sky)}
+.rule h3{font-size:17px}
+.rule p{color:var(--muted);font-size:15px}
+.rule .fm{margin-top:auto;padding:10px 12px;border-radius:12px;background:rgba(5,13,36,.7);border:1px solid var(--line);font-size:14px;color:#fff;overflow-wrap:anywhere}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:20px;background:rgba(255,255,255,.03)}
+table{width:100%;min-width:600px;border-collapse:collapse}
+th,td{padding:14px 18px;text-align:left;border-bottom:1px solid var(--line)}
+th{font:700 12px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--sky);background:rgba(255,255,255,.05)}
+tbody tr{transition:background .2s}
+tbody tr:hover{background:rgba(77,141,255,.16)}
+tbody tr:last-child td{border-bottom:0}
+td:last-child{font:700 16px var(--mono);color:#fff;white-space:nowrap}
+h3.sub{font-size:20px;margin-bottom:16px}
+@media(max-width:900px){.rules{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.rules{grid-template-columns:1fr}}
+</style>
+<section class="band alt" id="rules">
+  <div class="wrap">
+    <p class="eyebrow">02 · Правила</p>
+    <h2>Шесть правил периметра</h2>
+    <p class="intro">Запомни эти правила, и любая задача про периметр станет простой. Наведи на карточку: она наклонится и подсветится.</p>
+    <div class="rules rv">
+      <article class="card rule tilt"><span class="num">1</span><h3>Складывай все стороны</h3><p>Периметр равен сумме длин всех сторон фигуры. Ни одну сторону пропускать нельзя.</p><div class="fm">P = a + b + c + …</div></article>
+      <article class="card rule tilt"><span class="num">2</span><h3>Единицы должны совпадать</h3><p>Перед сложением переведи все длины в одни и те же единицы.</p><div class="fm">1 м = 100 см · 1 см = 10 мм</div></article>
+      <article class="card rule tilt"><span class="num">3</span><h3>Пиши единицы в ответе</h3><p>Периметр — это длина, поэтому отвечай в см или м. Запись «см²» относится к площади.</p><div class="fm">P = 18 см</div></article>
+      <article class="card rule tilt"><span class="num">4</span><h3>Неравенство треугольника</h3><p>Каждая сторона меньше суммы двух других. Если это не так, такого треугольника нет.</p><div class="fm">5 + 6 &gt; 7 ✓ · 3 + 4 &lt; 8 ✗</div></article>
+      <article class="card rule tilt"><span class="num">5</span><h3>Равные стороны умножай</h3><p>Когда стороны равны, умножение короче сложения. Противоположные стороны прямоугольника и параллелограмма равны.</p><div class="fm">3·a · 4·a · 2·(a + b)</div></article>
+      <article class="card rule tilt"><span class="num">6</span><h3>Ищешь сторону — вычитай</h3><p>Если периметр известен, вычти из него сумму известных сторон.</p><div class="fm">x = P − (a + b)</div></article>
+    </div>
+    <h3 class="sub rv">Шпаргалка с формулами</h3>
+    <div class="tw rv">
+      <table>
+        <thead><tr><th>Фигура</th><th>Что известно</th><th>Формула</th></tr></thead>
+        <tbody>
+          <tr><td>Треугольник</td><td>три стороны a, b, c</td><td>P = a + b + c</td></tr>
+          <tr><td>Равнобедренный треугольник</td><td>основание a, боковая сторона b</td><td>P = a + 2·b</td></tr>
+          <tr><td>Равносторонний треугольник</td><td>сторона a</td><td>P = 3·a</td></tr>
+          <tr><td>Четырёхугольник</td><td>четыре стороны a, b, c, d</td><td>P = a + b + c + d</td></tr>
+          <tr><td>Прямоугольник</td><td>длина a, ширина b</td><td>P = 2·(a + b)</td></tr>
+          <tr><td>Квадрат</td><td>сторона a</td><td>P = 4·a</td></tr>
+          <tr><td>Параллелограмм</td><td>стороны a и b</td><td>P = 2·(a + b)</td></tr>
+          <tr><td>Ромб</td><td>сторона a</td><td>P = 4·a</td></tr>
+          <tr><td>Трапеция</td><td>основания a, c и боковые b, d</td><td>P = a + b + c + d</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<style>
+.tabbox{border:1px solid var(--line);border-radius:28px;background:rgba(255,255,255,.04);overflow:hidden}
+.tablist{display:flex;gap:6px;padding:12px;overflow-x:auto;border-bottom:1px solid var(--line);scrollbar-width:none}
+.tablist button{flex:none;padding:10px 18px;border-radius:99px;border:1px solid transparent;background:transparent;color:var(--muted);font-weight:800;font-size:14px;cursor:pointer;transition:.25s}
+.tablist button:hover{color:#fff;background:rgba(255,255,255,.08)}
+.tablist button[aria-selected=true]{background:#fff;color:var(--bg)}
+.tabpanel{display:grid;grid-template-columns:1.15fr .85fr}
+.figbox{padding:20px;background:radial-gradient(circle at 50% 45%,#133070,transparent 72%),linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:auto,26px 26px,26px 26px;background-color:#071538;display:grid;place-items:center}
+.info{padding:30px;display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.info h3{font-size:22px}
+.info p{color:var(--muted)}
+.formula{font:700 clamp(20px,3vw,28px) var(--mono);padding:12px 18px;border-radius:14px;background:#fff;color:var(--ink);box-shadow:0 10px 30px -12px rgba(77,141,255,.7)}
+.calcline{font:600 15px var(--mono);color:var(--sky);overflow-wrap:anywhere}
+.info.in>*{animation:up .55s both}
+.info.in>*:nth-child(2){animation-delay:.07s}.info.in>*:nth-child(3){animation-delay:.14s}.info.in>*:nth-child(4){animation-delay:.21s}.info.in>*:nth-child(5){animation-delay:.28s}
+@keyframes up{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@media(max-width:860px){.tabpanel{grid-template-columns:1fr}}
+</style>
+<section class="band" id="triangle">
+  <div class="wrap">
+    <p class="eyebrow">03 · Фигура</p>
+    <h2>Периметр треугольника</h2>
+    <p class="intro">У треугольника три стороны. Выбери вид: чертёж нарисуется заново, а рядом появятся формула и пример. Одинаковые чёрточки на сторонах показывают равные стороны, квадратик — прямой угол.</p>
+    <div class="tabbox rv" id="tabsTri">
+      <div class="tablist" role="tablist"></div>
+      <div class="tabpanel"><div class="figbox"><svg class="fig" viewBox="0 0 420 290" role="img" aria-label="Чертёж выбранного треугольника"></svg></div><div class="info" aria-live="polite"></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="quad">
+  <div class="wrap">
+    <p class="eyebrow">04 · Фигура</p>
+    <h2>Периметр четырёхугольника</h2>
+    <p class="intro">У четырёхугольника четыре стороны. Прямоугольник, квадрат, ромб, параллелограмм и трапеция — всё это четырёхугольники, и у каждого периметр складывается из четырёх сторон.</p>
+    <div class="tabbox rv" id="tabsQuad">
+      <div class="tablist" role="tablist"></div>
+      <div class="tabpanel"><div class="figbox"><svg class="fig" viewBox="0 0 420 290" role="img" aria-label="Чертёж выбранного четырёхугольника"></svg></div><div class="info" aria-live="polite"></div></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.exgrid{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.ex{display:flex;flex-direction:column;background:#fff;border:1px solid #d3def5;border-radius:26px;overflow:hidden;color:var(--ink);box-shadow:0 22px 44px -28px rgba(10,26,66,.45);transition:transform .3s,box-shadow .3s}
+.ex:hover{transform:translateY(-5px);box-shadow:0 30px 56px -26px rgba(10,26,66,.55)}
+.ex .fg{background:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px);background-size:22px 22px;background-color:var(--bg2);padding:10px 14px}
+.ex .bd{padding:22px 24px 24px;display:flex;flex-direction:column;gap:12px;flex:1}
+.ex .no{font:700 12px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:#2a5bd7}
+.ex h3{font-size:18px}
+.ex .task{color:#2d3f6b}
+.steps{list-style:none;padding:0;display:grid;gap:10px;counter-reset:s}
+.st{display:flex;gap:12px;align-items:baseline;counter-increment:s;color:#1d2d57}
+.st::before{content:counter(s);flex:none;width:26px;height:26px;border-radius:50%;background:var(--bg2);color:#fff;font:700 13px var(--mono);display:grid;place-items:center;transform:translateY(2px)}
+.st.in{animation:stIn .45s both}
+@keyframes stIn{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
+.ex .fm{background:#e9f0ff;padding:2px 9px;border-radius:8px;white-space:nowrap}
+.ans{margin-top:auto;padding:14px 18px;border-radius:16px;background:var(--bg2);color:#fff;font-weight:700}
+.ans b{color:#9cc2ff;font-family:var(--mono);font-size:18px}
+.ans.in{animation:pop .5s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes pop{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}
+.ctl{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.cnt{font:700 13px var(--mono);color:#51638f}
+@media(max-width:860px){.exgrid{grid-template-columns:1fr}}
+</style>
+<section class="band paper" id="examples">
+  <div class="wrap">
+    <p class="eyebrow">05 · Примеры</p>
+    <h2>Разбираем задачи по шагам</h2>
+    <p class="intro">Первый пример разобран полностью. В остальных сначала попробуй решить сам, потом нажимай «Показать решение» и открывай шаги по одному.</p>
+    <div class="exgrid">
+
+      <article class="ex rv">
+        <div class="fg"><svg class="fig" viewBox="0 0 360 190" data-fig='{"t":"tri","v":[5,7,9],"u":"см"}' role="img" aria-label="Треугольник со сторонами 5, 7 и 9 сантиметров"></svg></div>
+        <div class="bd">
+          <span class="no">Пример 1 · разобран полностью</span>
+          <h3>Треугольник с тремя сторонами</h3>
+          <p class="task">Найди периметр треугольника со сторонами 5 см, 7 см и 9 см.</p>
+          <ol class="steps">
+            <li class="st"><span><b>Формула.</b> <span class="fm">P = a + b + c</span></span></li>
+            <li class="st"><span><b>Подставь длины.</b> <span class="fm">P = 5 + 7 + 9</span></span></li>
+            <li class="st"><span><b>Сложи.</b> <span class="fm">P = 21</span></span></li>
+          </ol>
+          <p class="ans">Ответ: <b>21 см</b></p>
+        </div>
+      </article>
+
+      <article class="ex rv" data-step>
+        <div class="fg"><svg class="fig" viewBox="0 0 360 190" data-fig='{"t":"iso","v":[6,10],"u":"см"}' role="img" aria-label="Равнобедренный треугольник с основанием 6 и боковыми сторонами 10 сантиметров"></svg></div>
+        <div class="bd">
+          <span class="no">Пример 2</span>
+          <h3>Равнобедренный треугольник</h3>
+          <p class="task">Основание треугольника 6 см, боковые стороны по 10 см. Найди периметр.</p>
+          <ol class="steps">
+            <li class="st"><span><b>Проверь, что он существует.</b> <span class="fm">10 + 10 = 20 &gt; 6</span> — всё в порядке.</span></li>
+            <li class="st"><span><b>Формула.</b> <span class="fm">P = a + 2·b</span></span></li>
+            <li class="st"><span><b>Подставь.</b> <span class="fm">P = 6 + 2·10 = 26</span></span></li>
+          </ol>
+          <p class="ans">Ответ: <b>26 см</b></p>
+          <div class="ctl"><button class="btn navy nx" type="button">Показать решение</button><button class="btn navy ghost al" type="button">Всё сразу</button><span class="cnt"></span></div>
+        </div>
+      </article>
+
+      <article class="ex rv" data-step>
+        <div class="fg"><svg class="fig" viewBox="0 0 360 190" data-fig='{"t":"rect","v":[12,5],"u":"м"}' role="img" aria-label="Прямоугольный участок 12 на 5 метров"></svg></div>
+        <div class="bd">
+          <span class="no">Пример 3</span>
+          <h3>Забор вокруг участка</h3>
+          <p class="task">Участок размером 12 м на 5 м надо обнести сеткой. Метр сетки стоит 25 000 сум. Сколько метров сетки нужно и сколько она будет стоить?</p>
+          <ol class="steps">
+            <li class="st"><span><b>Периметр прямоугольника.</b> <span class="fm">P = 2·(12 + 5)</span></span></li>
+            <li class="st"><span><b>Посчитай.</b> <span class="fm">P = 2·17 = 34</span></span></li>
+            <li class="st"><span><b>Цена.</b> <span class="fm">34 · 25 000 = 850 000</span></span></li>
+          </ol>
+          <p class="ans">Ответ: <b>34 м</b> сетки, <b>850 000 сум</b></p>
+          <div class="ctl"><button class="btn navy nx" type="button">Показать решение</button><button class="btn navy ghost al" type="button">Всё сразу</button><span class="cnt"></span></div>
+        </div>
+      </article>
+
+      <article class="ex rv" data-step>
+        <div class="fg"><svg class="fig" viewBox="0 0 360 190" data-fig='{"t":"tri","v":[7,11,12],"u":"см","n":["x","7 см","11 см"]}' role="img" aria-label="Треугольник с неизвестной стороной x и сторонами 7 и 11 сантиметров"></svg></div>
+        <div class="bd">
+          <span class="no">Пример 4</span>
+          <h3>Найти неизвестную сторону</h3>
+          <p class="task">Периметр треугольника 30 см. Две его стороны равны 7 см и 11 см. Чему равна третья сторона x?</p>
+          <ol class="steps">
+            <li class="st"><span><b>Сложи известные стороны.</b> <span class="fm">7 + 11 = 18</span></span></li>
+            <li class="st"><span><b>Вычти из периметра.</b> <span class="fm">x = 30 − 18 = 12</span></span></li>
+            <li class="st"><span><b>Проверь неравенство.</b> <span class="fm">7 + 11 = 18 &gt; 12</span> — треугольник существует.</span></li>
+          </ol>
+          <p class="ans">Ответ: <b>12 см</b></p>
+          <div class="ctl"><button class="btn navy nx" type="button">Показать решение</button><button class="btn navy ghost al" type="button">Всё сразу</button><span class="cnt"></span></div>
+        </div>
+      </article>
+
+      <article class="ex rv" data-step>
+        <div class="fg"><svg class="fig" viewBox="0 0 360 190" data-fig='{"t":"tri","v":[120,90,100],"u":"см","n":["1 м","1 м 20 см","90 см"]}' role="img" aria-label="Треугольник со сторонами 1 метр 20 сантиметров, 90 сантиметров и 1 метр"></svg></div>
+        <div class="bd">
+          <span class="no">Пример 5</span>
+          <h3>Разные единицы длины</h3>
+          <p class="task">Стороны треугольника: 1 м 20 см, 90 см и 1 м. Найди периметр в сантиметрах и в метрах.</p>
+          <ol class="steps">
+            <li class="st"><span><b>Переведи всё в сантиметры.</b> <span class="fm">1 м 20 см = 120 см</span>, <span class="fm">1 м = 100 см</span></span></li>
+            <li class="st"><span><b>Сложи.</b> <span class="fm">120 + 90 + 100 = 310</span></span></li>
+            <li class="st"><span><b>Переведи обратно.</b> <span class="fm">310 см = 3 м 10 см</span></span></li>
+          </ol>
+          <p class="ans">Ответ: <b>310 см</b>, то есть <b>3 м 10 см</b></p>
+          <div class="ctl"><button class="btn navy nx" type="button">Показать решение</button><button class="btn navy ghost al" type="button">Всё сразу</button><span class="cnt"></span></div>
+        </div>
+      </article>
+
+      <article class="ex rv" data-step>
+        <div class="fg"><svg class="fig" viewBox="0 0 360 190" data-fig='{"t":"sq","v":[9],"n":["a","a","a","a"]}' role="img" aria-label="Квадрат со стороной a"></svg></div>
+        <div class="bd">
+          <span class="no">Пример 6</span>
+          <h3>От периметра к стороне</h3>
+          <p class="task">Периметр квадрата равен 36 см. Найди его сторону.</p>
+          <ol class="steps">
+            <li class="st"><span><b>Формула.</b> <span class="fm">P = 4·a</span></span></li>
+            <li class="st"><span><b>Выразим сторону.</b> <span class="fm">a = P : 4</span></span></li>
+            <li class="st"><span><b>Посчитай.</b> <span class="fm">a = 36 : 4 = 9</span>. Проверка: <span class="fm">4·9 = 36</span> ✓</span></li>
+          </ol>
+          <p class="ans">Ответ: <b>9 см</b></p>
+          <div class="ctl"><button class="btn navy nx" type="button">Показать решение</button><button class="btn navy ghost al" type="button">Всё сразу</button><span class="cnt"></span></div>
+        </div>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+<style>
+.lab{display:grid;grid-template-columns:1.45fr 1fr;gap:20px;margin-bottom:22px}
+.seg{display:inline-flex;padding:4px;gap:2px;border-radius:99px;background:rgba(255,255,255,.08);margin-bottom:14px;flex-wrap:wrap}
+.seg button{border-color:transparent;background:transparent}
+.dsvg{width:100%;height:auto;display:block;touch-action:none;border-radius:16px;background:#071538;user-select:none;-webkit-user-select:none}
+.dsvg .gl{stroke:rgba(255,255,255,.07)}.dsvg .gl.b{stroke:rgba(255,255,255,.16)}
+.hit{fill:transparent;cursor:grab}
+.hd{fill:#fff;stroke:var(--blue);stroke-width:4;pointer-events:none;transition:r .15s}
+.hg{outline:none}
+.hg:hover .hd,.hg.drag .hd,.hg:focus-visible .hd{r:12;filter:drop-shadow(0 0 8px #7fb0ff)}
+.hg:focus-visible .hd{stroke:#fff}
+.read{display:flex;flex-direction:column;gap:14px}
+.read .cap{font:700 12px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--sky)}
+.big{font:800 clamp(46px,8vw,72px) var(--display);line-height:1;font-variant-numeric:tabular-nums}
+.big small{font-size:.28em;color:var(--sky);margin-left:8px}
+.big.bump{animation:bump .3s}
+@keyframes bump{50%{transform:scale(1.06);color:#9cc2ff}}
+.tag{display:inline-block;align-self:flex-start;padding:7px 14px;border-radius:99px;background:rgba(77,141,255,.2);border:1px solid rgba(77,141,255,.55);font-weight:800;font-size:14px}
+.tag.warn{background:rgba(255,138,152,.14);border-color:rgba(255,138,152,.5);color:#ffc7cf}
+.pform{font-size:15px;color:#fff;overflow-wrap:anywhere;min-height:3em}
+.sp{margin-top:auto;display:flex;gap:10px;flex-wrap:wrap}
+.calc{margin-top:26px}
+.calc h3{font-size:20px;margin-bottom:16px}
+.ctop{display:grid;grid-template-columns:1fr 160px;gap:14px;margin-bottom:14px}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:20px}
+.fld label,.ctop label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px;font-weight:700}
+input[type=number],select{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.07);color:#fff;font:700 18px var(--mono);transition:border-color .2s,box-shadow .2s}
+input[type=number]:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 4px rgba(77,141,255,.25);outline:0}
+select option{color:#071538}
+.cout{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:center}
+.cfig{border-radius:18px;background:#071538;padding:8px}
+.cmsg{font-size:15px;color:var(--muted)}
+.cmsg.bad{color:#ffc7cf}
+@media(max-width:860px){.lab,.cout{grid-template-columns:1fr}.ctop{grid-template-columns:1fr}}
+</style>
+<section class="band alt" id="lab">
+  <div class="wrap">
+    <p class="eyebrow">06 · Мастерская</p>
+    <h2>Двигай вершины</h2>
+    <p class="intro">Потяни за белые точки. Одна клетка равна 1 см, точки встают в узлы сетки. С клавиатуры или пульта выбери точку и двигай её стрелками. Периметр пересчитывается сразу, а программа называет фигуру.</p>
+    <div class="lab rv">
+      <div class="card">
+        <div class="seg" role="group" aria-label="Тип фигуры"><button class="on" data-m="3" type="button">Треугольник</button><button data-m="4" type="button">Четырёхугольник</button></div>
+        <svg class="dsvg fig" id="dragsvg" viewBox="0 0 480 336" role="img" aria-label="Клетчатое поле с фигурой, вершины которой можно двигать"></svg>
+      </div>
+      <div class="card read">
+        <span class="cap">Периметр</span>
+        <div class="big" id="pnum">0<small>см</small></div>
+        <div class="pform fm" id="pform"></div>
+        <span class="tag" id="ptag"></span>
+        <div class="sp"><button class="btn" id="shuf" type="button">Случайная фигура</button><button class="btn ghost" id="rst" type="button">Сбросить</button></div>
+      </div>
+    </div>
+
+    <div class="card calc rv">
+      <h3>Калькулятор периметра</h3>
+      <div class="ctop">
+        <div><label for="fsel">Фигура</label><select id="fsel"></select></div>
+        <div><label for="usel">Единицы</label><select id="usel"><option>мм</option><option selected>см</option><option>дм</option><option>м</option><option>км</option></select></div>
+      </div>
+      <div class="fields" id="fields"></div>
+      <div class="cout">
+        <div class="cfig"><svg class="fig" id="csvg" viewBox="0 0 360 230" role="img" aria-label="Чертёж введённой фигуры"></svg></div>
+        <div class="read">
+          <span class="cap">Периметр</span>
+          <div class="big" id="cP">0</div>
+          <div class="pform fm" id="cform"></div>
+          <p class="cmsg" id="cmsg" aria-live="polite"></p>
+          <div class="sp"><button class="btn" id="cex" type="button">Другой пример</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.trainer{background:linear-gradient(160deg,#0d2860,#050d24);color:#fff;border-radius:32px;padding:30px;box-shadow:0 36px 80px -34px rgba(7,21,56,.7);position:relative;overflow:hidden}
+.trainer::after{content:"";position:absolute;right:-120px;top:-120px;width:320px;height:320px;border-radius:50%;background:radial-gradient(closest-side,rgba(77,141,255,.35),transparent);pointer-events:none}
+.th{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:24px;position:relative;z-index:1}
+.dots{display:flex;gap:7px}
+.dots i{width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,.18);transition:.3s}
+.dots i.now{background:#fff;transform:scale(1.25)}
+.dots i.ok{background:var(--ok)}.dots i.no{background:var(--bad)}
+.score{font:700 14px var(--mono);color:var(--sky)}
+.score b{color:#fff}
+.q{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:26px;align-items:center;position:relative;z-index:1}
+.q.nofig{grid-template-columns:1fr}
+.qfig{border-radius:18px;background:#071538;padding:8px}
+.qn{font:700 12px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--sky);margin-bottom:8px}
+.qt{font:700 clamp(18px,2.4vw,24px) var(--body);line-height:1.4;margin-bottom:20px}
+.ansrow{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.ansrow .in{display:flex;align-items:center;gap:10px;flex:1 1 180px;max-width:260px;padding:0 16px;border-radius:14px;border:2px solid rgba(255,255,255,.25);background:rgba(255,255,255,.07)}
+.ansrow .in:focus-within{border-color:var(--blue);box-shadow:0 0 0 4px rgba(77,141,255,.25)}
+.ansrow input{flex:1;min-width:0;width:100%;padding:14px 0;border:0;background:transparent;color:#fff;font:700 22px var(--mono);outline:0}
+.ansrow .u{color:var(--sky);font-weight:700}
+.ansrow.shake{animation:shake .45s}
+@keyframes shake{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
+.fb{margin-top:18px;padding:14px 18px;border-radius:16px;font-size:16px;border:1px solid var(--line);background:rgba(255,255,255,.06);animation:up .4s both}
+.fb.ok{border-color:rgba(95,227,161,.6);background:rgba(95,227,161,.12)}
+.fb.bad{border-color:rgba(255,138,152,.6);background:rgba(255,138,152,.12)}
+.fb b{color:#fff}
+.end{text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px;padding:10px 0;position:relative;z-index:1}
+.ring{width:170px;height:170px;position:relative}
+.ring svg{transform:rotate(-90deg)}
+.ring span{position:absolute;inset:0;display:grid;place-items:center;font:800 40px var(--display)}
+@media(max-width:760px){.q{grid-template-columns:1fr}.trainer{padding:22px 18px}}
+</style>
+<section class="band paper" id="train">
+  <div class="wrap">
+    <p class="eyebrow">07 · Тренажёр</p>
+    <h2>Проверь себя</h2>
+    <p class="intro">Десять задач, и каждый раз другие числа. Введи ответ и нажми Enter. За правильный ответ — салют, за ошибку — подробное объяснение.</p>
+    <div class="trainer rv">
+      <div class="th"><div class="dots" id="dots" aria-hidden="true"></div><div class="score">Верно: <b id="sc">0</b> · Серия: <b id="strk">0</b></div></div>
+      <div id="trbody"></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.foot{background:var(--bg);border-top:1px solid var(--line);padding:56px 0 40px;position:relative;z-index:2}
+.rem{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:22px 0 36px}
+.rem div{padding:18px 20px;border-radius:18px;border:1px solid var(--line);background:rgba(255,255,255,.04)}
+.rem b{display:block;font:700 18px var(--mono);color:#fff;margin-bottom:6px}
+.rem span{color:var(--muted);font-size:15px}
+.fl{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center;color:var(--muted);font-size:14px}
+.credit{margin-top:44px;padding-top:30px;border-top:1px solid var(--line);text-align:center;font:600 14px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--sky)}
+.credit b{display:block;margin-top:10px;font:800 clamp(26px,6vw,44px) var(--display);letter-spacing:-.01em;text-transform:none}
+@media(max-width:760px){.rem{grid-template-columns:1fr}}
+</style>
+<footer class="foot">
+  <div class="wrap">
+    <h2>Что нужно запомнить</h2>
+    <div class="rem">
+      <div><b>P = сумма всех сторон</b><span>У треугольника три слагаемых, у четырёхугольника четыре.</span></div>
+      <div><b>Одинаковые единицы</b><span>Сначала переведи всё в сантиметры или метры, потом складывай.</span></div>
+      <div><b>Равные стороны — умножай</b><span>3·a, 4·a, 2·(a + b) короче и надёжнее, чем длинная сумма.</span></div>
+    </div>
+    <div class="fl"><span>Периметр фигур · учебный сайт по математике</span><a class="btn ghost" href="#top">Наверх ↑</a></div>
+    <p class="credit">Разработчик<b class="shine">Саид Ислом</b></p>
+  </div>
+</footer>
+</div>
+
+<style>
+/* Устройства: масштаб для больших экранов и ТВ, планшет, телефон, касание */
+.page{zoom:var(--z,1)}
+html{scroll-padding-top:calc(72px*var(--z,1))}
+@media(min-width:1500px){:root{--z:1.15}.wrap{max-width:1180px}}
+@media(min-width:1900px){:root{--z:1.3}}
+@media(min-width:2400px){:root{--z:1.8}}
+@media(min-width:3200px){:root{--z:2.5}}
+html.tv :focus-visible{outline:4px solid #fff;outline-offset:4px;box-shadow:0 0 0 8px rgba(77,141,255,.55)}
+html.tv .links a{padding:10px 16px}
+@media(min-width:601px) and (max-width:1024px){.wrap{padding:0 28px}.band{padding:76px 0}}
+@media(min-width:601px) and (max-width:860px){.hero-f{grid-template-columns:1fr 1fr}.hero-f .panel{padding:10px 12px 6px}.sum{font-size:13px}}
+@media(max-width:600px){.wrap{padding:0 16px}.band{padding:60px 0}.card{padding:18px;border-radius:20px}.lead{font-size:16.5px}.btns .btn{flex:1 1 100%;justify-content:center}.hero{padding:40px 0 44px}.panel{padding:10px 12px 6px}.info{padding:22px 20px}.figbox{padding:10px}.ex .bd{padding:18px}.trainer{border-radius:24px}.tablist{padding:10px}.th{margin-bottom:18px}.def{padding:14px 16px;font-size:16.5px}.sum{font-size:13.5px}.pform{font-size:14px}.credit{margin-top:32px}.fl .btn{width:100%;justify-content:center}}
+@media(max-width:600px){.tw{overflow:visible}table{min-width:0}thead{display:none}tbody tr{display:block;padding:14px 16px;border-bottom:1px solid var(--line)}tbody tr:last-child{border-bottom:0}td{display:block;padding:1px 0;border:0;white-space:normal}td:first-child{font-weight:800;color:#fff}td:nth-child(2){color:var(--muted);font-size:14.5px}td:last-child{margin-top:6px;font-size:15px}}
+@media(max-width:380px){body{font-size:16px}.ansrow .in{max-width:none}}
+@media(max-height:480px) and (orientation:landscape){.hero{padding:28px 0}.band{padding:52px 0}.nav .wrap{height:52px}}
+@media(pointer:coarse){.chips button,.seg button,.tablist button,.links a{min-height:44px}.btn{min-height:48px}.hg .hit{r:30}}
+</style>
+
+<script>
+(()=>{
+'use strict';
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const NS='http://www.w3.org/2000/svg';
+const el=(t,a={},p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};
+const r2=x=>Math.round(x*100)/100;
+const fmt=x=>String(r2(x)).replace('.',',');
+const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+const un=(a,b)=>{const d=dist(a,b)||1;return[(a[0]-b[0])/d,(a[1]-b[1])/d]};
+const ri=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+
+/* ---------- геометрия ---------- */
+function triPts(a,b,c){ // A(0,0) B(c,0), BC=a, CA=b
+  if(!(a+b>c&&a+c>b&&b+c>a))return null;
+  const x=(b*b+c*c-a*a)/(2*c),y=Math.sqrt(Math.max(0,b*b-x*x));
+  return[[0,0],[c,0],[x,y]];
+}
+function circ(p,r,q,s){
+  const d=dist(p,q);if(d>r+s||d<Math.abs(r-s)||d===0)return null;
+  const a=(r*r-s*s+d*d)/(2*d),h=Math.sqrt(Math.max(0,r*r-a*a));
+  const mx=p[0]+a*(q[0]-p[0])/d,my=p[1]+a*(q[1]-p[1])/d;
+  const ox=h*(q[1]-p[1])/d,oy=h*(q[0]-p[0])/d;
+  return[[mx+ox,my-oy],[mx-ox,my+oy]];
+}
+function quadPts(a,b,c,d){ // AB=a BC=b CD=c DA=d
+  const m=Math.max(a,b,c,d);if(m>=a+b+c+d-m)return null;
+  const A=[0,0],B=[a,0];
+  for(let k=0;k<34;k++){
+    const deg=70+(k%2?-1:1)*Math.ceil(k/2)*5,t=deg*Math.PI/180,D=[d*Math.cos(t),d*Math.sin(t)];
+    const I=circ(B,b,D,c);if(!I)continue;
+    const side=P=>(D[0]-B[0])*(P[1]-B[1])-(D[1]-B[1])*(P[0]-B[0]);
+    const sA=side(A),C=I.find(P=>side(P)*sA<0)||I[0];
+    return[A,B,C,D];
+  }
+  return null;
+}
+function shapeFrom(t,v){
+  switch(t){
+    case'tri':return triPts(v[0],v[1],v[2]);
+    case'iso':return triPts(v[1],v[1],v[0]);
+    case'equi':return triPts(v[0],v[0],v[0]);
+    case'rect':return[[0,0],[v[0],0],[v[0],v[1]],[0,v[1]]];
+    case'sq':return[[0,0],[v[0],0],[v[0],v[0]],[0,v[0]]];
+    case'par':{const a=v[0],b=v[1],q=(v[2]||60)*Math.PI/180,dx=b*Math.cos(q),dy=b*Math.sin(q);return[[0,0],[a,0],[a+dx,dy],[dx,dy]]}
+    case'rho':{const a=v[0],h=(v[1]||70)*Math.PI/360,x=a*Math.cos(h),y=a*Math.sin(h);return[[-x,0],[0,-y],[x,0],[0,y]]}
+    case'trap':{
+      const[a,b,c,d]=v,s=a-c;
+      if(Math.abs(s)<1e-9){return Math.abs(b-d)<1e-9?[[0,0],[a,0],[a+b*.5,b*.87],[b*.5,b*.87]]:null}
+      const x1=(b*b+s*s-d*d)/(2*s),h2=b*b-x1*x1;
+      if(h2>1e-9){const h=Math.sqrt(h2);return[[0,0],[a,0],[x1+c,h],[x1,h]]}
+      return null;
+    }
+    case'quad':return quadPts(v[0],v[1],v[2],v[3]);
+  }
+  return null;
+}
+const sides=p=>p.map((q,i)=>dist(q,p[(i+1)%p.length]));
+function autoTicks(vals){
+  const t=vals.map(()=>0);let g=0;
+  vals.forEach((x,i)=>{if(t[i])return;const same=vals.map((y,j)=>Math.abs(x-y)<1e-6*Math.max(1,x)?j:-1).filter(j=>j>=0);if(same.length>1){g++;same.forEach(j=>t[j]=g)}});
+  return t;
+}
+function rights(p,tol=.02){
+  const n=p.length,out=[];
+  for(let i=0;i<n;i++){
+    const a=p[(i+n-1)%n],b=p[i],c=p[(i+1)%n];
+    const ux=a[0]-b[0],uy=a[1]-b[1],vx=c[0]-b[0],vy=c[1]-b[1];
+    const l=Math.hypot(ux,uy)*Math.hypot(vx,vy);if(!l)continue;
+    if(Math.abs((ux*vx+uy*vy)/l)<tol)out.push(i);
+  }
+  return out;
+}
+
+/* ---------- рисование фигуры ---------- */
+function drawShape(svg,p,o={}){
+  svg.textContent='';
+  const root=svg.ownerSVGElement||svg,vb=root.viewBox.baseVal,W=vb.width,H=vb.height,pad=o.pad??50;
+  let P;
+  if(o.raw){P=p.map(q=>[q[0]*o.raw,q[1]*o.raw])}
+  else{
+    const xs=p.map(q=>q[0]),ys=p.map(q=>q[1]);
+    const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+    const k=Math.min((W-2*pad)/Math.max(x1-x0,1e-6),(H-2*pad)/Math.max(y1-y0,1e-6));
+    const ox=(W-(x1-x0)*k)/2-x0*k,oy=(H-(y1-y0)*k)/2+y1*k;
+    P=p.map(q=>[ox+q[0]*k,oy-q[1]*k]);
+  }
+  const n=P.length,dec=o.dec??2,rd=x=>Math.round(x*10**dec)/10**dec;
+  const vals=sides(p).map(rd);
+  const cx=P.reduce((s,q)=>s+q[0],0)/n,cy=P.reduce((s,q)=>s+q[1],0)/n;
+  const g=el('g',{},svg);
+  const poly=el('polygon',{points:P.map(q=>q.join(',')).join(' '),class:'poly'},g);
+  const ticks=autoTicks(vals),lbls=[],unit=o.unit??'';
+  for(let i=0;i<n;i++){
+    const a=P[i],b=P[(i+1)%n],mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;
+    let nx=-(b[1]-a[1]),ny=b[0]-a[0];const nl=Math.hypot(nx,ny)||1;nx/=nl;ny/=nl;
+    if(nx*(mx-cx)+ny*(my-cy)<0){nx=-nx;ny=-ny}
+    if(o.marks!==false&&ticks[i]){
+      const dx=(b[0]-a[0])/nl,dy=(b[1]-a[1])/nl;
+      for(let j=0;j<ticks[i];j++){const off=(j-(ticks[i]-1)/2)*7,tx=mx+dx*off,ty=my+dy*off;
+        el('line',{class:'tk',x1:tx-nx*6,y1:ty-ny*6,x2:tx+nx*6,y2:ty+ny*6},g)}
+    }
+    const txt=o.names&&o.names[i]!=null?String(o.names[i]):fmt(vals[i])+(unit?' '+unit:'');
+    const off=(o.off??22)+(txt.length>6?10:0);
+    const t=el('text',{class:'lb',x:mx+nx*off,y:my+ny*off},g);t.textContent=txt;lbls.push(t);
+  }
+  if(o.marks!==false)rights(p).forEach(i=>{
+    const a=P[(i+n-1)%n],b=P[i],c=P[(i+1)%n],u=un(a,b),v=un(c,b),s=13;
+    el('path',{class:'rt',d:`M${b[0]+u[0]*s} ${b[1]+u[1]*s}L${b[0]+(u[0]+v[0])*s} ${b[1]+(u[1]+v[1])*s}L${b[0]+v[0]*s} ${b[1]+v[1]*s}`},g);
+  });
+  const L='ABCDEFG';
+  P.forEach((q,i)=>{
+    el('circle',{class:'vd',cx:q[0],cy:q[1],r:4.5},g);
+    if(o.letters!==false){const ux=q[0]-cx,uy=q[1]-cy,ul=Math.hypot(ux,uy)||1;const t=el('text',{class:'vx',x:q[0]+ux/ul*17,y:q[1]+uy/ul*17},g);t.textContent=L[i]}
+  });
+  if(o.animate&&!RM){
+    const len=poly.getTotalLength();
+    poly.style.strokeDasharray=len;
+    poly.animate([{strokeDashoffset:len,fillOpacity:0},{strokeDashoffset:0,fillOpacity:1}],{duration:950,easing:'cubic-bezier(.3,.7,.2,1)',fill:'backwards'});
+    $$('.lb,.vd,.vx,.tk,.rt',g).forEach((e,i)=>e.animate([{opacity:0},{opacity:1}],{duration:400,delay:500+i*35,fill:'backwards'}));
+  }
+  return{vals,P,lbls,poly,g};
+}
+
+/* ---------- анимированный обход контура ---------- */
+function tracer(svg,sumEl,p,o={}){
+  const r=drawShape(svg,p,{...o,marks:true});
+  svg.classList.add('dim');
+  const{P,lbls,vals}=r,n=P.length,unit=o.unit??'';
+  const path=el('path',{d:P.map((q,i)=>(i?'L':'M')+q[0]+' '+q[1]).join('')+'Z',class:'trace'},r.g);
+  const L=path.getTotalLength();
+  path.style.strokeDasharray=L;path.style.strokeDashoffset=L;
+  const dot=el('circle',{class:'dot',r:7,cx:P[0][0],cy:P[0][1]},r.g);
+  const seg=P.map((q,i)=>dist(q,P[(i+1)%n])),SPEED=o.speed??120,PAUSE=380;
+  const total=r2(vals.reduce((a,b)=>a+b,0));
+  let raf=0,t0=0,vis=true,lastK=-1,timer=0,finished=false;
+  const text=(k,done)=>{
+    if(done){sumEl.innerHTML='P = '+vals.map(fmt).join(' + ')+' = <b>'+fmt(total)+(unit?' '+unit:'')+'</b>';sumEl.classList.remove('done');void sumEl.offsetWidth;sumEl.classList.add('done')}
+    else sumEl.innerHTML='P = '+(k?vals.slice(0,k).map(fmt).join(' + ')+' + ':'')+'…';
+  };
+  function setAt(d){path.style.strokeDashoffset=L-d;const q=path.getPointAtLength(Math.min(d,L-.01));dot.setAttribute('cx',q.x);dot.setAttribute('cy',q.y)}
+  function frame(now){
+    raf=0;if(!vis)return;
+    let e=now-t0,d=0,k=0,cur=-1,fin=true;
+    for(let i=0;i<n;i++){
+      const dur=seg[i]/SPEED*1000;
+      if(e<dur){d+=seg[i]*e/dur;cur=i;fin=false;break}
+      e-=dur;d+=seg[i];k=i+1;
+      if(e<PAUSE){fin=false;break}
+      e-=PAUSE;
+    }
+    setAt(d);lbls.forEach((t,i)=>t.classList.toggle('on',i===cur));
+    if(fin){if(!finished){finished=true;text(n,true);lbls.forEach(t=>t.classList.remove('on'));if(o.loop)timer=setTimeout(start,2200)}return}
+    if(k!==lastK){lastK=k;text(k,false)}
+    raf=requestAnimationFrame(frame);
+  }
+  function start(){clearTimeout(timer);cancelAnimationFrame(raf);finished=false;lastK=-1;setAt(0);t0=performance.now();raf=requestAnimationFrame(frame)}
+  if(RM){setAt(L);text(n,true);return{start(){}}}
+  new IntersectionObserver(es=>{vis=es[0].isIntersecting;if(vis&&!raf&&!finished&&started)raf=requestAnimationFrame(frame)},{threshold:.15}).observe(svg);
+  let started=false;
+  return{start(){started=true;vis=true;start()},kick(){if(!started){started=true;start()}}};
+}
+
+/* ---------- общие эффекты ---------- */
+document.documentElement.classList.add('js');
+if(/SMART-TV|SmartTV|Tizen|Web0S|WebOS|HbbTV|Android TV|BRAVIA|AFTM|AFTT|AFTS|CrKey|NetCast|VIDAA|TV Safari|Roku/i.test(navigator.userAgent)){
+  const de=document.documentElement;de.classList.add('tv');
+  const fit=()=>de.style.setProperty('--z',Math.max(1,Math.min(3,innerWidth/1280)).toFixed(2));fit();addEventListener('resize',fit);
+}
+const bar=$('#bar'),spot=$('#spot');
+function onScroll(){const h=document.documentElement.scrollHeight-innerHeight;bar.style.transform=`scaleX(${h>0?scrollY/h:0})`}
+addEventListener('scroll',onScroll,{passive:true});onScroll();
+addEventListener('pointermove',e=>{
+  if(e.pointerType==='touch'){spot.style.opacity=0;return}
+  spot.style.opacity=1;spot.style.transform=`translate(${e.clientX}px,${e.clientY}px)`;
+  const c=e.target.closest&&e.target.closest('.card');
+  if(c){const b=c.getBoundingClientRect();c.style.setProperty('--mx',e.clientX-b.left+'px');c.style.setProperty('--my',e.clientY-b.top+'px')}
+},{passive:true});
+$$('.tilt').forEach(c=>{
+  if(RM||!matchMedia('(hover:hover)').matches)return;
+  c.addEventListener('pointermove',e=>{const b=c.getBoundingClientRect(),x=(e.clientX-b.left)/b.width,y=(e.clientY-b.top)/b.height;c.style.transform=`perspective(800px) rotateX(${(.5-y)*9}deg) rotateY(${(x-.5)*11}deg) translateY(-4px)`});
+  c.addEventListener('pointerleave',()=>{c.style.transform=''});
+});
+if('IntersectionObserver'in window){
+  const rv=$$('.rv');
+  rv.forEach(e=>{if(e.getBoundingClientRect().top>innerHeight*.92)e.classList.add('pre')});
+  const io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){en.target.classList.remove('pre');io.unobserve(en.target)}}),{threshold:.1});
+  rv.forEach(e=>io.observe(e));
+  const links=$$('.links a'),map=new Map(links.map(a=>[a.getAttribute('href').slice(1),a]));
+  const so=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){links.forEach(a=>a.classList.remove('on'));const a=map.get(en.target.id);if(a){a.classList.add('on');const nv=a.parentElement;nv.scrollTo({left:a.offsetLeft-(nv.clientWidth-a.offsetWidth)/2,behavior:RM?'auto':'smooth'})}}}),{rootMargin:'-45% 0px -50% 0px'});
+  $$('section[id]').forEach(s=>so.observe(s));
+}
+const track=$('#track');track.innerHTML+=track.innerHTML;
+
+function tween(node,from,to,ms,f=fmt){
+  const tok=node._tw=(node._tw||0)+1;
+  if(RM||from===to){node.textContent=f(to);return}
+  const s=performance.now();
+  (function step(now){if(node._tw!==tok)return;const k=Math.min(1,(now-s)/ms),e=1-Math.pow(1-k,3);node.textContent=f(from+(to-from)*e);if(k<1)requestAnimationFrame(step)})(s);
+}
+
+/* ---------- салют ---------- */
+const fx=$('#fx'),fc=fx.getContext('2d');let parts=[],fxRun=false;
+const fxSize=()=>{fx.width=innerWidth;fx.height=innerHeight};fxSize();addEventListener('resize',fxSize);
+function confetti(x,y,n=60,spread=1){
+  if(RM)return;const cols=['#ffffff','#9cc2ff','#4d8dff','#2a5bd7','#cfe0ff','#1d4ed8'];
+  for(let i=0;i<n;i++){const a=-Math.PI/2+(Math.random()-.5)*Math.PI*spread,v=4+Math.random()*10;
+    parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:.28,r:Math.random()*6.28,vr:(Math.random()-.5)*.4,w:5+Math.random()*7,h:3+Math.random()*5,c:cols[i%cols.length],life:1})}
+  if(!fxRun){fxRun=true;requestAnimationFrame(fxLoop)}
+}
+function fxLoop(){
+  fc.clearRect(0,0,fx.width,fx.height);parts=parts.filter(p=>p.life>0&&p.y<fx.height+30);
+  for(const p of parts){p.vy+=p.g;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;p.life-=.008;
+    fc.save();fc.translate(p.x,p.y);fc.rotate(p.r);fc.globalAlpha=Math.max(0,p.life);fc.fillStyle=p.c;fc.fillRect(-p.w/2,-p.h/2,p.w,p.h);fc.restore()}
+  if(parts.length)requestAnimationFrame(fxLoop);else fxRun=false;
+}
+
+/* ---------- фон героя: плавающие фигуры с бегущими точками ---------- */
+(()=>{
+  const cv=$('#bg'),cx=cv.getContext('2d');let W,H,S=[],mx=0,my=0,tx=0,ty=0,vis=true,last=0;
+  function size(){const d=Math.min(2,devicePixelRatio||1),b=cv.getBoundingClientRect();W=cv.clientWidth;H=cv.clientHeight;cv.width=Math.round(b.width*d)||W;cv.height=Math.round(b.height*d)||H;cx.setTransform(cv.width/W,0,0,cv.height/H,0,0)}
+  function init(){S=[];const n=W<600?9:16;for(let i=0;i<n;i++){const k=Math.random()<.5?3:4;S.push({k,x:Math.random()*W,y:Math.random()*H,r:26+Math.random()*58,sx:k===4?.7+Math.random()*.7:1,a:Math.random()*6.28,w:(Math.random()-.5)*.004,vx:(Math.random()-.5)*.18,vy:(Math.random()-.5)*.18,z:.2+Math.random()*.8,s:Math.random(),sp:.0005+Math.random()*.0007})}}
+  function draw(){
+    cx.clearRect(0,0,W,H);
+    for(const s of S){
+      const P=[];for(let i=0;i<s.k;i++){const t=s.a+i*6.2832/s.k;P.push([s.x+Math.cos(t)*s.r*s.sx+mx*s.z*34,s.y+Math.sin(t)*s.r+my*s.z*34])}
+      cx.beginPath();P.forEach((p,i)=>i?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]));cx.closePath();
+      cx.strokeStyle=`rgba(156,194,255,${.12+.2*s.z})`;cx.lineWidth=1.4;cx.stroke();cx.fillStyle=`rgba(77,141,255,${.035*s.z})`;cx.fill();
+      const Ls=P.map((p,i)=>dist(p,P[(i+1)%P.length])),per=Ls.reduce((a,b)=>a+b,0);
+      let d=(s.s%1)*per,i=0;while(d>Ls[i]){d-=Ls[i];i++}
+      const a=P[i],b=P[(i+1)%P.length],f=d/Ls[i];
+      cx.beginPath();cx.arc(a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,2.6,0,6.3);cx.fillStyle='#fff';cx.shadowColor='#7fb0ff';cx.shadowBlur=10;cx.fill();cx.shadowBlur=0;
+    }
+  }
+  function tick(now){
+    if(!vis){return}
+    const dt=Math.min(40,now-last||16);last=now;mx+=(tx-mx)*.05;my+=(ty-my)*.05;
+    for(const s of S){s.x+=s.vx*dt/16;s.y+=s.vy*dt/16;s.a+=s.w*dt/16;s.s+=s.sp*dt/16;
+      if(s.x<-120)s.x=W+120;if(s.x>W+120)s.x=-120;if(s.y<-120)s.y=H+120;if(s.y>H+120)s.y=-120}
+    draw();requestAnimationFrame(tick);
+  }
+  size();init();draw();
+  addEventListener('resize',()=>{size();init();draw()});
+  if(RM)return;
+  $('#top').addEventListener('pointermove',e=>{const b=cv.getBoundingClientRect();tx=(e.clientX-b.left)/b.width-.5;ty=(e.clientY-b.top)/b.height-.5});
+  new IntersectionObserver(es=>{const v=es[0].isIntersecting;if(v&&!vis){vis=true;last=performance.now();requestAnimationFrame(tick)}vis=v},{threshold:0}).observe(cv);
+  requestAnimationFrame(tick);
+})();
+
+/* ---------- герой: два обхода контура ---------- */
+tracer($('#htri'),$('#htriS'),shapeFrom('tri',[6,8,10]),{unit:'см',loop:true,pad:40,off:20}).kick();
+tracer($('#hquad'),$('#hquadS'),shapeFrom('trap',[8,4,5,5]),{unit:'см',loop:true,pad:40,off:20}).kick();
+
+/* ---------- «Что такое периметр» ---------- */
+(()=>{
+  const items=[{n:'Треугольник',t:'tri',v:[5,7,9]},{n:'Прямоугольник',t:'rect',v:[7,4]},{n:'Трапеция',t:'trap',v:[10,5,4,5]}];
+  const box=$('#walkchips'),svg=$('#walksvg'),sum=$('#walksum');let ctl;
+  function pick(i){
+    $$('button',box).forEach((b,j)=>b.classList.toggle('on',i===j));
+    const it=items[i];ctl=tracer(svg,sum,shapeFrom(it.t,it.v),{unit:'см',pad:44,speed:130});ctl.start();
+  }
+  items.forEach((it,i)=>{const b=document.createElement('button');b.type='button';b.textContent=it.n;b.onclick=()=>pick(i);box.appendChild(b)});
+  $('#walkbtn').onclick=()=>ctl.start();
+  pick(0);
+})();
+
+/* ---------- вкладки с видами фигур ---------- */
+function tabs(rootId,items){
+  const root=$('#'+rootId),list=$('.tablist',root),svg=$('svg',root),info=$('.info',root);
+  const btns=items.map((it,i)=>{const b=document.createElement('button');b.type='button';b.setAttribute('role','tab');b.textContent=it.name;b.onclick=()=>sel(i);list.appendChild(b);return b});
+  function sel(i,anim=true){
+    const it=items[i];btns.forEach((b,j)=>b.setAttribute('aria-selected',j===i));
+    const p=shapeFrom(it.t,it.v),r=drawShape(svg,p,{unit:'см',names:it.names,animate:anim,pad:56});
+    const total=r2(r.vals.reduce((a,b)=>a+b,0));
+    const line='P = '+(it.names?it.names.join(' + ')+' = ':'')+r.vals.map(fmt).join(' + ')+' = '+fmt(total)+' см';
+    info.innerHTML=`<h3>${it.name}</h3><p>${it.desc}</p><div class="formula">${it.f}</div><div class="calcline">${line}</div><p>${it.ex}</p>`;
+    info.classList.remove('in');void info.offsetWidth;info.classList.add('in');
+  }
+  sel(0,false);
+}
+tabs('tabsTri',[
+  {name:'Разносторонний',t:'tri',v:[5,6,7],desc:'Все три стороны разной длины. Складываем их все.',f:'P = a + b + c',ex:'Стороны 5 см, 6 см и 7 см: P = 5 + 6 + 7 = 18 см.'},
+  {name:'Равнобедренный',t:'iso',v:[4,6],desc:'Две боковые стороны равны (на чертеже у них одинаковые чёрточки). Боковую сторону берём два раза.',f:'P = a + 2·b',ex:'Основание 4 см, боковые стороны по 6 см: P = 4 + 2·6 = 16 см.'},
+  {name:'Равносторонний',t:'equi',v:[5],desc:'Все три стороны равны, поэтому сложение заменяем умножением на 3.',f:'P = 3·a',ex:'Сторона 5 см: P = 3·5 = 15 см.'},
+  {name:'Прямоугольный',t:'tri',v:[3,4,5],desc:'Один угол прямой (отмечен квадратиком). Периметр считается так же: складываем три стороны.',f:'P = a + b + c',ex:'Стороны 3 см, 4 см и 5 см: P = 3 + 4 + 5 = 12 см.'}
+]);
+tabs('tabsQuad',[
+  {name:'Произвольный',t:'quad',v:[4,5,3,6],names:['a','b','c','d'],desc:'Четыре стороны разной длины. Складываем все четыре.',f:'P = a + b + c + d',ex:'a = 4 см, b = 5 см, c = 3 см, d = 6 см: P = 4 + 5 + 3 + 6 = 18 см.'},
+  {name:'Прямоугольник',t:'rect',v:[7,4],desc:'Противоположные стороны равны. Складываем длину и ширину и удваиваем.',f:'P = 2·(a + b)',ex:'Длина 7 см, ширина 4 см: P = 2·(7 + 4) = 22 см.'},
+  {name:'Квадрат',t:'sq',v:[5],desc:'Все четыре стороны равны, и все углы прямые.',f:'P = 4·a',ex:'Сторона 5 см: P = 4·5 = 20 см.'},
+  {name:'Параллелограмм',t:'par',v:[6,5],desc:'Противоположные стороны равны, как у прямоугольника, но углы не прямые. Высота в периметр не входит.',f:'P = 2·(a + b)',ex:'Стороны 6 см и 5 см: P = 2·(6 + 5) = 22 см.'},
+  {name:'Ромб',t:'rho',v:[5,70],desc:'Все четыре стороны равны, но углы не прямые.',f:'P = 4·a',ex:'Сторона 5 см: P = 4·5 = 20 см.'},
+  {name:'Трапеция',t:'trap',v:[12,5,6,5],desc:'Две стороны параллельны (основания), две другие — боковые. Складываем все четыре.',f:'P = a + b + c + d',ex:'Основания 12 см и 6 см, боковые стороны по 5 см: P = 12 + 5 + 6 + 5 = 28 см.'}
+]);
+
+/* ---------- примеры ---------- */
+$$('svg[data-fig]').forEach(s=>{
+  const f=JSON.parse(s.dataset.fig),p=shapeFrom(f.t,f.v),opt={unit:f.u||'см',names:f.n,pad:42};
+  drawShape(s,p,opt);
+  new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){o.disconnect();drawShape(s,p,{...opt,animate:true})}},{threshold:.6}).observe(s);
+});
+$$('.ex[data-step]').forEach(c=>{
+  const st=$$('.st',c),ans=$('.ans',c),nx=$('.nx',c),al=$('.al',c),cnt=$('.cnt',c);let k=0;
+  st.forEach(s=>s.hidden=true);ans.hidden=true;
+  const upd=()=>{
+    if(k>=st.length){nx.textContent='Заново';cnt.textContent='Готово';al.hidden=true}
+    else{nx.textContent=k?'Следующий шаг':'Показать решение';cnt.textContent=k?`Шаг ${k} из ${st.length}`:'';al.hidden=false}
+  };
+  const show=()=>{if(k<st.length){st[k].hidden=false;st[k].classList.add('in');k++;if(k===st.length){ans.hidden=false;ans.classList.add('in')}}upd()};
+  nx.onclick=()=>{if(k>=st.length){k=0;st.forEach(s=>{s.hidden=true;s.classList.remove('in')});ans.hidden=true;ans.classList.remove('in');upd()}else show()};
+  al.onclick=()=>{while(k<st.length)show()};
+  upd();
+});
+
+/* ---------- мастерская: подвижные вершины ---------- */
+(()=>{
+  const U=24,svg=$('#dragsvg'),grid=el('g',{},svg),gS=el('g',{},svg),gH=el('g',{},svg);
+  for(let x=0;x<=20;x++)el('line',{class:'gl'+(x%5?'':' b'),x1:x*U,y1:0,x2:x*U,y2:336},grid);
+  for(let y=0;y<=14;y++)el('line',{class:'gl'+(y%5?'':' b'),x1:0,y1:y*U,x2:480,y2:y*U},grid);
+  const def={3:[[3,11],[11,11],[3,5]],4:[[3,11],[12,11],[12,5],[4,3]]};
+  const st={m:3,pts:{3:def[3].map(q=>q.slice()),4:def[4].map(q=>q.slice())}};
+  const pn=$('#pnum'),pf=$('#pform'),tag=$('#ptag');let shown=0,hs=[],drag=-1;
+  const cross=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
+  const segX=(a,b,c,d)=>cross(a,b,c)*cross(a,b,d)<0&&cross(c,d,a)*cross(c,d,b)<0;
+  function classify(p){
+    const s=sides(p),eq=(a,b)=>Math.abs(a-b)<1e-6;
+    if(p.length===3){
+      if(Math.abs(cross(p[0],p[1],p[2]))<1e-6)return{w:1,t:'точки на одной прямой — это не треугольник'};
+      const nm=eq(s[0],s[1])+eq(s[1],s[2])+eq(s[0],s[2]),rt=rights(p).length>0;
+      const base=nm===3?'равносторонний':nm?'равнобедренный':'разносторонний';
+      return{t:(rt?'прямоугольный, ':'')+base+' треугольник'};
+    }
+    if(segX(p[0],p[1],p[2],p[3])||segX(p[1],p[2],p[3],p[0]))return{w:1,t:'стороны пересекаются — это не четырёхугольник'};
+    const par=Math.abs(p[0][0]+p[2][0]-p[1][0]-p[3][0])<1e-6&&Math.abs(p[0][1]+p[2][1]-p[1][1]-p[3][1])<1e-6;
+    const allEq=eq(s[0],s[1])&&eq(s[1],s[2])&&eq(s[2],s[3]),rt=rights(p).length>0;
+    if(par){if(allEq&&rt)return{t:'квадрат'};if(rt)return{t:'прямоугольник'};if(allEq)return{t:'ромб'};return{t:'параллелограмм'}}
+    const cr=(a,b,c,d)=>Math.abs((b[0]-a[0])*(d[1]-c[1])-(b[1]-a[1])*(d[0]-c[0]))<1e-6;
+    if(cr(p[0],p[1],p[2],p[3])||cr(p[1],p[2],p[3],p[0]))return{t:'трапеция'};
+    return{t:'произвольный четырёхугольник'};
+  }
+  function mkHandles(){
+    gH.textContent='';hs=st.pts[st.m].map((q,i)=>{
+      const g=el('g',{class:'hg',tabindex:0,role:'button','aria-label':'Вершина '+'ABCD'[i]+'. Двигай стрелками'},gH);el('circle',{class:'hit',r:26},g);el('circle',{class:'hd',r:9},g);
+      g.addEventListener('keydown',e=>{const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!d)return;e.preventDefault();const c=st.pts[st.m][i];c[0]=Math.min(19,Math.max(1,c[0]+d[0]));c[1]=Math.min(13,Math.max(1,c[1]+d[1]));render()});
+      g.addEventListener('pointerdown',e=>{e.preventDefault();drag=i;g.classList.add('drag');svg.setPointerCapture(e.pointerId)});
+      return g;
+    });
+  }
+  function render(){
+    const p=st.pts[st.m],r=drawShape(gS,p,{raw:U,dec:1,off:22,letters:true,unit:''});
+    hs.forEach((g,i)=>g.setAttribute('transform',`translate(${p[i][0]*U} ${p[i][1]*U})`));
+    const total=Math.round(r.vals.reduce((a,b)=>a+b,0)*10)/10;
+    pf.textContent='P = '+r.vals.map(fmt).join(' + ')+' = '+fmt(total)+' см';
+    const c=classify(p);tag.textContent=c.t;tag.classList.toggle('warn',!!c.w);
+    pn.firstChild.textContent;
+    const num=pn.firstChild;tween(num,shown,total,280);
+    if(total!==shown){pn.classList.remove('bump');void pn.offsetWidth;pn.classList.add('bump')}
+    shown=total;
+  }
+  svg.addEventListener('pointermove',e=>{
+    if(drag<0)return;
+    const b=svg.getBoundingClientRect(),qx=(e.clientX-b.left)/b.width*480,qy=(e.clientY-b.top)/b.height*336;
+    const x=Math.min(19,Math.max(1,Math.round(qx/U))),y=Math.min(13,Math.max(1,Math.round(qy/U)));
+    const c=st.pts[st.m][drag];if(c[0]!==x||c[1]!==y){c[0]=x;c[1]=y;render()}
+  });
+  const end=()=>{drag=-1;$$('.hg',gH).forEach(g=>g.classList.remove('drag'))};
+  svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);
+  $$('.seg button').forEach(b=>b.onclick=()=>{$$('.seg button').forEach(x=>x.classList.toggle('on',x===b));st.m=+b.dataset.m;mkHandles();render()});
+  $('#rst').onclick=()=>{st.pts[st.m]=def[st.m].map(q=>q.slice());render()};
+  $('#shuf').onclick=()=>{
+    for(let tries=0;tries<200;tries++){
+      const p=Array.from({length:st.m},()=>[ri(2,18),ri(2,12)]);
+      if(!classify(p).w&&sides(p).every(s=>s>=2)){st.pts[st.m]=p;break}
+    }
+    render();
+  };
+  mkHandles();pn.innerHTML='0<small>см</small>';render();
+})();
+
+/* ---------- калькулятор ---------- */
+(()=>{
+  const FIGS={
+    tri:{n:'Треугольник',f:[['a','Сторона a'],['b','Сторона b'],['c','Сторона c']],ex:[[5,6,7],[3,4,5],[8,8,8],[3,4,8]],t:'tri'},
+    rect:{n:'Прямоугольник',f:[['a','Длина a'],['b','Ширина b']],ex:[[7,4],[12,5],[9,3]],t:'rect'},
+    sq:{n:'Квадрат',f:[['a','Сторона a']],ex:[[5],[9],[12]],t:'sq'},
+    par:{n:'Параллелограмм',f:[['a','Сторона a'],['b','Сторона b']],ex:[[6,5],[10,4],[8,7]],t:'par'},
+    rho:{n:'Ромб',f:[['a','Сторона a']],ex:[[5],[8],[11]],t:'rho'},
+    trap:{n:'Трапеция',f:[['a','Нижнее основание a'],['b','Левая боковая b'],['c','Верхнее основание c'],['d','Правая боковая d']],ex:[[12,5,6,5],[10,5,4,5],[9,4,5,5]],t:'trap'},
+    quad:{n:'Произвольный четырёхугольник',f:[['a','Сторона a'],['b','Сторона b'],['c','Сторона c'],['d','Сторона d']],ex:[[4,5,3,6],[7,6,8,5],[2,2,2,10]],t:'quad'}
+  };
+  const fsel=$('#fsel'),usel=$('#usel'),fields=$('#fields'),csvg=$('#csvg'),cP=$('#cP'),cform=$('#cform'),cmsg=$('#cmsg');
+  let cur='tri',exi=0,shownP=0;
+  Object.entries(FIGS).forEach(([k,f])=>{const o=document.createElement('option');o.value=k;o.textContent=f.n;fsel.appendChild(o)});
+  function build(){
+    const F=FIGS[cur];fields.innerHTML='';
+    F.f.forEach(([k,lab],i)=>{const d=document.createElement('div');d.className='fld';d.innerHTML=`<label for="in_${k}">${lab}</label><input type="number" id="in_${k}" min="0" step="any" inputmode="decimal">`;fields.appendChild(d);$('input',d).addEventListener('input',calc)});
+    fill(0);
+  }
+  function fill(i){const F=FIGS[cur];exi=i%F.ex.length;F.f.forEach(([k],j)=>$('#in_'+k).value=F.ex[exi][j]);calc()}
+  function calc(){
+    const F=FIGS[cur],u=usel.value,v=F.f.map(([k])=>parseFloat(String($('#in_'+k).value).replace(',','.')));
+    cmsg.className='cmsg';cmsg.textContent='';
+    const bad=m=>{cmsg.className='cmsg bad';cmsg.textContent=m;cform.textContent='';csvg.textContent='';setP(0)};
+    if(v.some(x=>!(x>0)))return bad('Введи положительные числа во все поля.');
+    let P,expr;
+    if(cur==='tri'){P=v[0]+v[1]+v[2];expr=v.map(fmt).join(' + ')}
+    else if(cur==='rect'||cur==='par'){P=2*(v[0]+v[1]);expr=`2 · (${fmt(v[0])} + ${fmt(v[1])})`}
+    else if(cur==='sq'||cur==='rho'){P=4*v[0];expr=`4 · ${fmt(v[0])}`}
+    else{P=v.reduce((a,b)=>a+b,0);expr=v.map(fmt).join(' + ')}
+    P=r2(P);
+    let sv=v;if(cur==='par')sv=[v[0],v[1],60];if(cur==='rho')sv=[v[0],70];
+    const p=shapeFrom(F.t,sv);
+    if(!p){
+      if(cur==='tri'){const s=[...v].sort((a,b)=>a-b);return bad(`Такого треугольника нет: ${fmt(s[0])} + ${fmt(s[1])} = ${fmt(r2(s[0]+s[1]))}, а это не больше третьей стороны ${fmt(s[2])}. Каждая сторона должна быть меньше суммы двух других.`)}
+      if(cur==='quad'){const m=Math.max(...v),s=r2(v.reduce((a,b)=>a+b,0)-m);return bad(`Такого четырёхугольника нет: самая длинная сторона ${fmt(m)} не меньше суммы трёх остальных (${fmt(s)}).`)}
+      return bad('Трапеция с такими сторонами не получается. Проверь основания и боковые стороны.');
+    }
+    const names=cur==='sq'||cur==='rho'?null:null;
+    drawShape(csvg,p,{unit:u,animate:false,pad:52,names});
+    cform.textContent=`P = ${expr} = ${fmt(P)} ${u}`;
+    if(cur==='quad'||cur==='trap')cmsg.textContent='Чертёж схематичный: по четырём сторонам форма не определена однозначно, но периметр от неё не зависит.';
+    setP(P);
+  }
+  function setP(P){const o=shownP;shownP=P;tween(cP,o,P,350)}
+  fsel.onchange=()=>{cur=fsel.value;build()};
+  usel.onchange=calc;
+  $('#cex').onclick=()=>fill(exi+1);
+  build();
+})();
+
+/* ---------- тренажёр ---------- */
+(()=>{
+  const body=$('#trbody'),dots=$('#dots'),scEl=$('#sc'),stEl=$('#strk');
+  const validTri=()=>{let a,b,c;do{a=ri(3,14);b=ri(3,14);c=ri(3,14)}while(!(a+b>c&&a+c>b&&b+c>a));return[a,b,c]};
+  const GENS=[
+    ()=>{const[a,b,c]=validTri();return{text:`Стороны треугольника: ${a} см, ${b} см и ${c} см. Найди периметр.`,fig:{t:'tri',v:[a,b,c]},ans:a+b+c,unit:'см',why:`P = a + b + c = ${a} + ${b} + ${c} = ${a+b+c} см.`}},
+    ()=>{const a=ri(5,15),b=ri(2,a);return{text:`Длина прямоугольника ${a} см, ширина ${b} см. Найди периметр.`,fig:{t:'rect',v:[a,b]},ans:2*(a+b),unit:'см',why:`P = 2·(a + b) = 2·(${a} + ${b}) = 2·${a+b} = ${2*(a+b)} см.`}},
+    ()=>{const a=ri(3,15);return{text:`Сторона квадрата ${a} см. Найди периметр.`,fig:{t:'sq',v:[a]},ans:4*a,unit:'см',why:`P = 4·a = 4·${a} = ${4*a} см.`}},
+    ()=>{const[a,b,c]=validTri(),P=a+b+c;return{text:`Периметр треугольника ${P} см. Две его стороны ${a} см и ${b} см. Найди третью сторону.`,fig:{t:'tri',v:[a,b,c],n:['x',a+' см',b+' см']},ans:c,unit:'см',why:`x = P − (a + b) = ${P} − (${a} + ${b}) = ${P} − ${a+b} = ${c} см.`}},
+    ()=>{const a=ri(3,15);return{text:`Периметр квадрата ${4*a} см. Найди его сторону.`,fig:{t:'sq',v:[a],n:['a','a','a','a']},ans:a,unit:'см',why:`a = P : 4 = ${4*a} : 4 = ${a} см.`}},
+    ()=>{const a=ri(3,12),b=ri(2,12),P=2*(a+b);return{text:`Периметр прямоугольника ${P} см, одна его сторона ${a} см. Найди другую сторону.`,fig:{t:'rect',v:[Math.max(a,b),Math.min(a,b)],n:[a+' см','x',a+' см','x']},ans:b,unit:'см',why:`Полупериметр: ${P} : 2 = ${P/2}. Другая сторона: ${P/2} − ${a} = ${b} см.`}},
+    ()=>{const base=ri(3,10),leg=ri(Math.floor(base/2)+1,12);return{text:`У равнобедренного треугольника основание ${base} см, а боковая сторона ${leg} см. Найди периметр.`,fig:{t:'iso',v:[base,leg]},ans:base+2*leg,unit:'см',why:`P = a + 2·b = ${base} + 2·${leg} = ${base} + ${2*leg} = ${base+2*leg} см.`}},
+    ()=>{
+      let a=ri(3,12),b=ri(3,12),c;const ok=Math.random()<.5;
+      if(ok){[a,b,c]=validTri()}else{c=a+b+ri(0,4)}
+      const arr=[a,b,c].sort(()=>Math.random()-.5),s=[a,b,c].sort((x,y)=>x-y);
+      return{text:`Существует ли треугольник со сторонами ${arr[0]} см, ${arr[1]} см и ${arr[2]} см?`,kind:'yn',ans:ok?'Да':'Нет',why:ok?`Самая длинная сторона ${s[2]} меньше суммы двух других: ${s[0]} + ${s[1]} = ${s[0]+s[1]}. Значит, треугольник существует.`:`Две короткие стороны дают ${s[0]} + ${s[1]} = ${s[0]+s[1]}, а это не больше третьей стороны ${s[2]}. Такого треугольника нет.`}
+    },
+    ()=>{
+      let m,c1,c2;do{m=ri(1,3);c1=ri(5,19)*5;c2=ri(5,19)*5}while(!(m*100+c1>c2&&m*100+c2>c1&&c1+c2>m*100));
+      const s=m*100+c1+c2;return{text:`Стороны треугольника: ${m} м, ${c1} см и ${c2} см. Найди периметр в сантиметрах.`,ans:s,unit:'см',why:`${m} м = ${m*100} см. P = ${m*100} + ${c1} + ${c2} = ${s} см.`}
+    },
+    ()=>{
+      const set=[[12,5,6,5],[10,5,4,5],[9,4,5,5],[14,5,8,5],[16,5,10,5]],[a,b,c,d]=set[ri(0,set.length-1)];
+      return{text:`Основания трапеции ${a} см и ${c} см, боковые стороны ${b} см и ${d} см. Найди периметр.`,fig:{t:'trap',v:[a,b,c,d]},ans:a+b+c+d,unit:'см',why:`P = a + b + c + d = ${a} + ${b} + ${c} + ${d} = ${a+b+c+d} см.`}
+    }
+  ];
+  let Q,qi,score,streak,res;
+  function start(){
+    Q=GENS.map(g=>g()).sort(()=>Math.random()-.5);qi=0;score=0;streak=0;res=[];
+    dots.innerHTML=Q.map(()=>'<i></i>').join('');upd();show();
+  }
+  function upd(){scEl.textContent=score;stEl.textContent=streak;$$('i',dots).forEach((d,i)=>{d.className=res[i]===true?'ok':res[i]===false?'no':i===qi?'now':''})}
+  function show(){
+    const q=Q[qi];upd();
+    body.innerHTML=`<div class="q${q.fig?'':' nofig'}">${q.fig?'<div class="qfig"><svg class="fig" id="qsvg" viewBox="0 0 300 190" role="img" aria-label="Чертёж к задаче"></svg></div>':''}<div><p class="qn">Задача ${qi+1} из ${Q.length}</p><p class="qt">${q.text}</p>
+      ${q.kind==='yn'?'<div class="ansrow"><button class="btn" type="button" data-a="Да">Да</button><button class="btn ghost" type="button" data-a="Нет">Нет</button></div>':`<form class="ansrow" id="af"><label class="in"><input id="ain" type="text" inputmode="decimal" autocomplete="off" placeholder="Ответ" aria-label="Твой ответ"><span class="u">${q.unit}</span></label><button class="btn" type="submit">Проверить</button></form>`}
+      <div id="fbk" aria-live="polite"></div></div></div>`;
+    if(q.fig){const f=q.fig;drawShape($('#qsvg'),shapeFrom(f.t,f.v),{unit:'см',names:f.n,animate:true,pad:42})}
+    if(q.kind==='yn')$$('[data-a]',body).forEach(b=>b.onclick=e=>check(b.dataset.a,b));
+    else{$('#af').onsubmit=e=>{e.preventDefault();const v=parseFloat($('#ain').value.replace(',','.'));if(isNaN(v)){$('#af').classList.remove('shake');void $('#af').offsetWidth;$('#af').classList.add('shake');return}check(v,e.submitter||$('#af button'))};$('#ain').focus({preventScroll:true})}
+  }
+  function check(val,btn){
+    const q=Q[qi],ok=q.kind==='yn'?val===q.ans:Math.abs(val-q.ans)<1e-9;
+    res[qi]=ok;
+    if(ok){score++;streak++;const b=btn.getBoundingClientRect();confetti(b.left+b.width/2,b.top,45+Math.min(streak,6)*8,.9)}
+    else{streak=0;const row=$('.ansrow');row.classList.remove('shake');void row.offsetWidth;row.classList.add('shake')}
+    const last=qi===Q.length-1;
+    $('#fbk').innerHTML=`<div class="fb ${ok?'ok':'bad'}"><b>${ok?'Верно!':'Не совсем. Правильный ответ: '+q.ans+(q.unit?' '+q.unit:'')+'.'}</b> ${q.why}</div><p style="margin-top:16px"><button class="btn" id="nxt" type="button">${last?'Показать результат':'Дальше →'}</button></p>`;
+    $$('.ansrow input,.ansrow button,.ansrow .btn',body).forEach(e=>e.disabled=true);
+    $$('[data-a]',body).forEach(e=>e.disabled=true);
+    upd();
+    $('#nxt').onclick=()=>{qi++;if(qi>=Q.length)finish();else show()};
+    $('#nxt').focus({preventScroll:true});
+  }
+  function finish(){
+    upd();dots.querySelectorAll('i').forEach(d=>d.classList.remove('now'));
+    const msg=score===10?'Блестяще! Ты настоящий мастер периметра.':score>=8?'Отлично! Ещё чуть-чуть до идеала.':score>=5?'Хорошо. Загляни в правила и попробуй ещё раз.':'Начало положено. Перечитай правила, разбери примеры, и всё получится.';
+    const C=2*Math.PI*72;
+    body.innerHTML=`<div class="end"><div class="ring"><svg width="170" height="170" viewBox="0 0 170 170" aria-hidden="true"><circle cx="85" cy="85" r="72" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="12"/><circle id="rc" cx="85" cy="85" r="72" fill="none" stroke="#9cc2ff" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C}"/></svg><span id="rn">0</span></div><h3 style="font-size:22px">Результат: ${score} из ${Q.length}</h3><p style="color:var(--muted);max-width:44ch">${msg}</p><button class="btn" id="again" type="button">Ещё раз</button></div>`;
+    const rc=$('#rc'),rn=$('#rn');
+    rc.animate([{strokeDashoffset:C},{strokeDashoffset:C*(1-score/10)}],{duration:RM?1:1300,easing:'cubic-bezier(.2,.7,.2,1)',fill:'forwards'});
+    tween(rn,0,score,1300,x=>Math.round(x));
+    if(score>=8){const b=$('.end').getBoundingClientRect();[.25,.5,.75].forEach((f,i)=>setTimeout(()=>confetti(innerWidth*f,innerHeight*.7,90,1.4),i*250))}
+    $('#again').onclick=start;
+  }
+  start();
+})();
+
+})();
+</script>
+</body>
+</html>
